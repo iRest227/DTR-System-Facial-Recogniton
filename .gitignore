@@ -13,6 +13,17 @@ env/
 media/
 staticfiles/
 
+figures/
+wireframes/
+*.pdf
+*.docx
+Prototype_extracted_prompt.txt
+DEPLOYMENT_CHECKLIST.md
+assemble_updated_document.ps1
+create_figures.py
+create_product_wireframe.py
+create_updated_pdf.py
+
 .pytest_cache/
 .coverage
 htmlcov/
