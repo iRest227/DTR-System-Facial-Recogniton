@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block page_title %}DTR Report Generation{% endblock %}
+{% block content %}
+<section class="grid two">
+  <div class="panel">
+    <h2>Generate Printable DTR</h2>
+    <form method="post" class="form">{% csrf_token %}{{ form.as_p }}<button class="btn primary" type="submit">Export PDF</button></form>
+  </div>
+  <div class="panel">
+    <h2>Generated Reports</h2>
+    <table><tr><th>Employee</th><th>Date Range</th><th>Generated</th><th>File</th></tr>
+      {% for r in reports %}<tr><td>{{ r.employee.full_name }}</td><td>{{ r.date_from }} to {{ r.date_to }}</td><td>{{ r.generated_at|date:"M d, Y h:i A" }}</td><td><a href="{% url 'download_report' r.pk %}">Download</a></td></tr>{% empty %}<tr><td colspan="4">No reports generated.</td></tr>{% endfor %}
+    </table>
+  </div>
+</section>
+{% endblock %}

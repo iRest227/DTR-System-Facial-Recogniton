@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block page_title %}Face Registration{% endblock %}
+{% block content %}
+<section class="grid two">
+  <div class="panel">
+    <h2>Enroll Employee Face</h2>
+    <div class="webcam-box"><video id="camera" autoplay muted playsinline></video><canvas id="snapshot" hidden></canvas></div>
+    <div class="capture-row"><button class="btn" type="button" id="startCamera">Start Camera</button><button class="btn" type="button" id="capture">Capture Preview</button></div>
+    <form method="post" enctype="multipart/form-data" class="form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <p class="hint">Prototype fallback: use the same demo seed during attendance scanning, e.g. employee number EMP-001. The service is DeepFace/ArcFace-ready when DEEPFACE_ENABLED=1.</p>
+      <button class="btn primary" type="submit">Save Face Embeddings</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>Enrollment Status</h2>
+    <table><tr><th>Employee</th><th>Samples</th><th>Model</th><th>Status</th></tr>
+      {% for p in profiles %}<tr><td>{{ p.employee.full_name }}</td><td>{{ p.sample_count }}/5</td><td>{{ p.model_name }}</td><td><span class="pill ok">{{ p.registration_status }}</span></td></tr>{% empty %}<tr><td colspan="4">No face profiles enrolled.</td></tr>{% endfor %}
+    </table>
+    <div class="quality-list">
+      <strong>Image quality checks to document:</strong>
+      <span>Face not detected</span><span>Multiple faces detected</span><span>Image too blurry</span><span>Poor lighting</span><span>Face too far</span>
+    </div>
+  </div>
+</section>
+<script src="/static/js/camera.js"></script>
+{% endblock %}

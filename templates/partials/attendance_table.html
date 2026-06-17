@@ -1,0 +1,17 @@
+<table>
+  <tr><th>Date</th><th>Employee</th><th>Department</th><th>Time-In</th><th>Time-Out</th><th>Station</th><th>Status</th><th>Score</th></tr>
+  {% for log in logs %}
+    <tr>
+      <td>{{ log.attendance_date }}</td>
+      <td>{{ log.employee.full_name }}</td>
+      <td>{{ log.employee.department }}</td>
+      <td>{{ log.time_in|date:"h:i A"|default:"-" }}</td>
+      <td>{{ log.time_out|date:"h:i A"|default:"-" }}</td>
+      <td>{{ log.station|default:"-" }}</td>
+      <td><span class="pill {% if log.is_manual_override %}warn{% else %}ok{% endif %}">{{ log.get_status_display }}</span></td>
+      <td>{{ log.recognition_score|default:"-" }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="8">No attendance records found.</td></tr>
+  {% endfor %}
+</table>

@@ -1,0 +1,73 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Oro Chamber DTR{% endblock %}</title>
+  <script>
+    (function () {
+      var saved = localStorage.getItem("oro-dtr-theme");
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = saved || (prefersDark ? "dark" : "light");
+    })();
+  </script>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <div class="theme-wipe" aria-hidden="true"></div>
+  <div class="shell">
+    {% if request.user.is_authenticated %}
+      <aside class="sidebar">
+        <a class="brand compact" href="{% url 'dashboard' %}">
+          <img class="logo-img" src="{% static 'images/oro-chamber.jpg' %}" alt="Oro Chamber logo">
+          <span>Oro Chamber<br><small>DTR System</small></span>
+        </a>
+        <nav>
+          <a class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">Dashboard</a>
+          <a class="{% if request.resolver_match.url_name == 'employee_list' %}active{% endif %}" href="{% url 'employee_list' %}">Employees</a>
+          <a class="{% if request.resolver_match.url_name == 'face_registration' %}active{% endif %}" href="{% url 'face_registration' %}">Face Registration</a>
+          <a class="{% if request.resolver_match.url_name == 'attendance_station' %}active{% endif %}" href="{% url 'attendance_station' %}">Attendance Station</a>
+          <a class="{% if request.resolver_match.url_name == 'attendance_logs' %}active{% endif %}" href="{% url 'attendance_logs' %}">Attendance Logs</a>
+          <a class="{% if request.resolver_match.url_name == 'failed_attempts' %}active{% endif %}" href="{% url 'failed_attempts' %}">Failed Attempts</a>
+          <a class="{% if request.resolver_match.url_name == 'manual_override' %}active{% endif %}" href="{% url 'manual_override' %}">Manual Override</a>
+          <a class="{% if request.resolver_match.url_name == 'dtr_reports' %}active{% endif %}" href="{% url 'dtr_reports' %}">DTR Reports</a>
+          <a class="{% if request.resolver_match.url_name == 'employee_portal' %}active{% endif %}" href="{% url 'employee_portal' %}">Employee Portal</a>
+          <a class="{% if request.resolver_match.url_name == 'device_stations' %}active{% endif %}" href="{% url 'device_stations' %}">Stations</a>
+          <a class="{% if request.resolver_match.url_name == 'audit_logs' %}active{% endif %}" href="{% url 'audit_logs' %}">Audit Logs</a>
+        </nav>
+      </aside>
+    {% endif %}
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <strong>{% block page_title %}Oro Chamber DTR Attendance Monitoring System{% endblock %}</strong>
+          <span>Secure, low-cost webcam-based attendance monitoring for SMEs.</span>
+        </div>
+        <div class="top-actions">
+          <button class="theme-toggle" type="button" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+            <span class="theme-icon sun">☀</span>
+            <span class="theme-icon moon">☾</span>
+          </button>
+          {% if request.user.is_authenticated %}
+            <span class="account-chip">{{ request.user.get_full_name|default:request.user.username }}</span>
+            <a class="btn ghost" href="{% url 'logout' %}">Logout</a>
+          {% else %}
+            <a class="btn ghost" href="{% url 'login' %}">Login</a>
+          {% endif %}
+        </div>
+      </header>
+      {% if messages %}
+        <div class="messages">
+          {% for message in messages %}
+            <div class="message {{ message.tags }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script src="{% static 'js/theme.js' %}"></script>
+  <script src="{% static 'js/reveal.js' %}"></script>
+</body>
+</html>

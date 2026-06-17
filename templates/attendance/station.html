@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block page_title %}Attendance Station{% endblock %}
+{% block content %}
+<section class="station-layout">
+  <div class="station-camera panel">
+    <div class="station-clock">{{ now|date:"l, F d, Y - h:i A" }}</div>
+    <div class="webcam-box large"><video id="camera" autoplay muted playsinline></video><canvas id="snapshot" hidden></canvas></div>
+    <div class="capture-row"><button class="btn" type="button" id="startCamera">Start Camera</button><button class="btn" type="button" id="capture">Capture Preview</button></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Record Attendance</h2>
+        <p class="panel-subtitle">Authorized webcam station workflow</p>
+      </div>
+      <span class="pill ok">Station Ready</span>
+    </div>
+    <form method="post" enctype="multipart/form-data" class="form station-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="station-buttons">
+        <button class="btn primary xl" type="submit" name="action" value="time_in">Time-In</button>
+        <button class="btn dark xl" type="submit" name="action" value="time_out">Time-Out</button>
+      </div>
+      <div class="demo-seeds">
+        <span>Demo recognized seeds:</span>
+        <code>EMP-001</code>
+        <code>EMP-002</code>
+        <code>EMP-003</code>
+      </div>
+      <p class="hint">In deployment, enable DeepFace and use live webcam images. Demo seed mode is kept for reliable presentation without model downloads or camera issues.</p>
+    </form>
+    {% if result %}<div class="result {% if result.success %}success{% else %}failed{% endif %}">{{ result.message }}</div>{% endif %}
+  </div>
+</section>
+<script src="/static/js/camera.js"></script>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block page_title %}Employee Portal{% endblock %}
+{% block content %}
+<section class="panel">
+  <h2>Welcome, {{ employee.full_name }}</h2>
+  <p>{{ employee.position }} · {{ employee.department }} · {{ employee.employee_no }}</p>
+</section>
+<section class="grid two">
+  <div class="panel"><h2>My Attendance History</h2>{% include "partials/attendance_table.html" with logs=logs %}</div>
+  <div class="panel"><h2>My DTR Records</h2><a class="btn primary" href="{% url 'dtr_reports' %}">Generate My DTR</a><table><tr><th>Date Range</th><th>Generated</th><th>File</th></tr>{% for r in reports %}<tr><td>{{ r.date_from }} to {{ r.date_to }}</td><td>{{ r.generated_at|date:"M d, Y" }}</td><td><a href="{% url 'download_report' r.pk %}">Download</a></td></tr>{% empty %}<tr><td colspan="3">No reports yet.</td></tr>{% endfor %}</table></div>
+</section>
+{% endblock %}

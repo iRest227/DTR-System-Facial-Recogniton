@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block page_title %}Manual Override{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h2>Admin-Approved Manual Attendance Entry</h2>
+  <form method="post" class="form">{% csrf_token %}{{ form.as_p }}<button class="btn primary" type="submit">Save Override</button></form>
+  <p class="security-note">Manual override requires a reason and creates an audit log entry.</p>
+</section>
+{% endblock %}

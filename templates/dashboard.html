@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block content %}
+<section class="stats">
+  <div class="stat"><span>Total Employees</span><strong>{{ total_employees }}</strong></div>
+  <div class="stat"><span>Present Today</span><strong>{{ present_today }}</strong></div>
+  <div class="stat"><span>Late Today</span><strong>{{ late_today }}</strong></div>
+  <div class="stat"><span>Failed Attempts</span><strong>{{ failed_attempts }}</strong></div>
+  <div class="stat"><span>Pending Review</span><strong>{{ pending_overrides }}</strong></div>
+  <div class="stat"><span>DTR Reports</span><strong>{{ reports_count }}</strong></div>
+</section>
+<section class="grid two">
+  <div class="panel">
+    <h2>Recent Attendance Logs</h2>
+    {% include "partials/attendance_table.html" with logs=recent_logs compact=True %}
+  </div>
+  <div class="panel">
+    <h2>Failed Recognition Alerts</h2>
+    <table><tr><th>Time</th><th>Station</th><th>Reason</th><th>Status</th></tr>
+    {% for item in failed_alerts %}<tr><td>{{ item.attempted_at|date:"M d, h:i A" }}</td><td>{{ item.station }}</td><td>{{ item.get_failure_reason_display }}</td><td><span class="pill warn">{{ item.resolution_status }}</span></td></tr>{% empty %}<tr><td colspan="4">No failed attempts today.</td></tr>{% endfor %}
+    </table>
+  </div>
+</section>
+<section class="quick-actions">
+  <a class="btn primary" href="{% url 'employee_create' %}">Add Employee</a>
+  <a class="btn" href="{% url 'face_registration' %}">Register Face</a>
+  <a class="btn" href="{% url 'attendance_logs' %}">View Logs</a>
+  <a class="btn" href="{% url 'dtr_reports' %}">Generate DTR</a>
+  <a class="btn" href="{% url 'device_stations' %}">Manage Station</a>
+</section>
+{% endblock %}

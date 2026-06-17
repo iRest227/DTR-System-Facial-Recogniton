@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block page_title %}Review Failed Attempt{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h2>Failed Attempt #{{ attempt.pk }}</h2>
+  <p><strong>Reason:</strong> {{ attempt.get_failure_reason_display }}</p>
+  <p><strong>Station:</strong> {{ attempt.station }}</p>
+  <form method="post" class="form">{% csrf_token %}{{ form.as_p }}<button class="btn primary" type="submit">Mark Reviewed</button><a class="btn" href="{% url 'manual_override' %}">Create Manual Override</a></form>
+</section>
+{% endblock %}

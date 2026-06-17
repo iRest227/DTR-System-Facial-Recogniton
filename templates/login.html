@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Login - Oro Chamber DTR{% endblock %}
+{% block page_title %}Secure Login{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <div class="brand login-brand"><img class="logo-img large" src="/static/images/oro-chamber.jpg" alt="Oro Chamber logo"><span>Oro Chamber DTR<br><small>Attendance Monitoring System</small></span></div>
+  <form method="post" class="form">
+    {% csrf_token %}
+    <label>Username or Email<input name="username" required autocomplete="username"></label>
+    <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+    <button class="btn primary" type="submit">Login</button>
+    <a href="#">Forgot password?</a>
+    <p class="security-note">Authorized users only. All activities are recorded for audit purposes.</p>
+  </form>
+</section>
+{% endblock %}
