@@ -135,14 +135,18 @@ def face_registration(request):
     form = FaceRegistrationForm(request.POST or None, request.FILES or None)
     profiles = FaceProfile.objects.select_related("employee").all()
     if request.method == "POST" and form.is_valid():
+        sample_images = [
+            form.cleaned_data[f"sample_image_{index}"]
+            for index in range(1, 6)
+        ]
         enroll_face(
             form.cleaned_data["employee"],
-            request.FILES.get("sample_image"),
+            sample_images,
             form.cleaned_data["demo_seed"],
             request.user,
             request,
         )
-        messages.success(request, "Face enrollment completed with five prototype samples.")
+        messages.success(request, "Face enrollment completed with 5 face images.")
         return redirect("face_registration")
     return render(request, "attendance/face_registration.html", {"form": form, "profiles": profiles})
 

@@ -20,11 +20,28 @@ class EmployeeForm(forms.ModelForm):
 
 class FaceRegistrationForm(forms.Form):
     employee = forms.ModelChoiceField(queryset=Employee.objects.filter(employment_status="active"))
-    sample_image = forms.ImageField(required=False)
+    sample_image_1 = forms.ImageField(label="Sample face image 1", widget=forms.FileInput(attrs={"accept": "image/*"}))
+    sample_image_2 = forms.ImageField(label="Sample face image 2", widget=forms.FileInput(attrs={"accept": "image/*"}))
+    sample_image_3 = forms.ImageField(label="Sample face image 3", widget=forms.FileInput(attrs={"accept": "image/*"}))
+    sample_image_4 = forms.ImageField(label="Sample face image 4", widget=forms.FileInput(attrs={"accept": "image/*"}))
+    sample_image_5 = forms.ImageField(label="Sample face image 5", widget=forms.FileInput(attrs={"accept": "image/*"}))
     demo_seed = forms.CharField(
         required=False,
-        help_text="Prototype fallback: enter employee number or name when webcam image is unavailable.",
+        help_text="Optional prototype fallback seed. Real enrollment still requires five clear face images.",
     )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        missing = [
+            str(index)
+            for index in range(1, 6)
+            if not cleaned_data.get(f"sample_image_{index}")
+        ]
+        if missing:
+            raise forms.ValidationError(
+                "Submit 5 images to enroll face registration of the employee."
+            )
+        return cleaned_data
 
 
 class AttendanceScanForm(forms.Form):

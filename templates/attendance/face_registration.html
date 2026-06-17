@@ -4,13 +4,32 @@
 <section class="grid two">
   <div class="panel">
     <h2>Enroll Employee Face</h2>
+    <p class="hint strong">Submit 5 images to enroll face registration of the employee.</p>
     <div class="webcam-box"><video id="camera" autoplay muted playsinline></video><canvas id="snapshot" hidden></canvas></div>
     <div class="capture-row"><button class="btn" type="button" id="startCamera">Start Camera</button><button class="btn" type="button" id="capture">Capture Preview</button></div>
     <form method="post" enctype="multipart/form-data" class="form">
       {% csrf_token %}
-      {{ form.as_p }}
-      <p class="hint">Prototype fallback: use the same demo seed during attendance scanning, e.g. employee number EMP-001. The service is DeepFace/ArcFace-ready when DEEPFACE_ENABLED=1.</p>
-      <button class="btn primary" type="submit">Save Face Embeddings</button>
+      {{ form.non_field_errors }}
+      <p>
+        {{ form.employee.label_tag }}
+        {{ form.employee }}
+        {{ form.employee.errors }}
+      </p>
+      <div class="sample-grid">
+        <p>{{ form.sample_image_1.label_tag }}{{ form.sample_image_1 }}{{ form.sample_image_1.errors }}</p>
+        <p>{{ form.sample_image_2.label_tag }}{{ form.sample_image_2 }}{{ form.sample_image_2.errors }}</p>
+        <p>{{ form.sample_image_3.label_tag }}{{ form.sample_image_3 }}{{ form.sample_image_3.errors }}</p>
+        <p>{{ form.sample_image_4.label_tag }}{{ form.sample_image_4 }}{{ form.sample_image_4.errors }}</p>
+        <p>{{ form.sample_image_5.label_tag }}{{ form.sample_image_5 }}{{ form.sample_image_5.errors }}</p>
+      </div>
+      <p>
+        {{ form.demo_seed.label_tag }}
+        {{ form.demo_seed }}
+        {{ form.demo_seed.errors }}
+        <span class="helptext">{{ form.demo_seed.help_text }}</span>
+      </p>
+      <p class="hint">Use clear images with one employee face per image, good lighting, and small changes in angle or expression for better matching. The service is DeepFace/ArcFace-ready when DEEPFACE_ENABLED=1.</p>
+      <button class="btn primary" type="submit">Submit 5 Images</button>
     </form>
   </div>
   <div class="panel">

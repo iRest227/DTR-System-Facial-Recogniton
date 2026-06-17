@@ -912,6 +912,26 @@ tr:hover td { background: rgba(17,136,77,.04); }
 .pill.ok { background: #eaf7ef; color: var(--green); }
 .form { display: grid; gap: 14px; }
 .form p, .form label { display: grid; gap: 6px; margin: 0; font-weight: 700; }
+.sample-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.hint.strong {
+  color: var(--green);
+  font-weight: 800;
+}
+.helptext {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.errorlist {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--danger);
+  font-size: 13px;
+}
 input, select, textarea {
   width: 100%; border: 1px solid #cfd8d3; border-radius: 8px;
   padding: 10px 11px; font: inherit; background: var(--surface-strong); color: var(--ink);
@@ -1185,6 +1205,7 @@ input, select, textarea {
   .section-heading h2 { font-size: 31px; }
   .topbar { display: block; }
   .stats, .grid.cards.six, .filters { grid-template-columns: 1fr; }
+  .sample-grid { grid-template-columns: 1fr; }
   .problem-card { min-height: 230px; padding: 26px 22px; }
   .solution-section { padding: 54px 18px 64px; }
   .solution-card { min-height: 0; padding: 30px 24px; }

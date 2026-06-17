@@ -47,6 +47,10 @@ def _embedding_from_image(image_file):
     return _embedding_from_text(hashlib.sha256(data).hexdigest())
 
 
+def normalize_embedding(embedding):
+    return [round(float(value), 6) for value in embedding]
+
+
 def generate_embedding(image_file=None, demo_seed=""):
     if settings.DEEPFACE_ENABLED and image_file:
         try:
@@ -62,7 +66,7 @@ def generate_embedding(image_file=None, demo_seed=""):
                 model_name="ArcFace",
                 enforce_detection=True,
             )
-            return result[0]["embedding"]
+            return normalize_embedding(result[0]["embedding"])
         except Exception:
             # Prototype keeps working even if model weights are not downloaded yet.
             pass
@@ -70,6 +74,29 @@ def generate_embedding(image_file=None, demo_seed=""):
     if image_file:
         return _embedding_from_image(image_file)
     return _embedding_from_text(seed.lower())
+
+
+def average_embeddings(embeddings):
+    valid = [embedding for embedding in embeddings if embedding]
+    if not valid:
+        return []
+    size = min(len(embedding) for embedding in valid)
+    averaged = [
+        sum(float(embedding[index]) for embedding in valid) / len(valid)
+        for index in range(size)
+    ]
+    length = math.sqrt(sum(value * value for value in averaged)) or 1
+    return [round(value / length, 6) for value in averaged]
+
+
+def profile_embeddings(face_embedding):
+    if isinstance(face_embedding, dict):
+        embeddings = []
+        if face_embedding.get("average"):
+            embeddings.append(face_embedding["average"])
+        embeddings.extend(face_embedding.get("samples", []))
+        return embeddings
+    return [face_embedding] if face_embedding else []
 
 
 def cosine_distance(a, b):
@@ -82,17 +109,32 @@ def cosine_distance(a, b):
     return 1 - (dot / (na * nb))
 
 
-def enroll_face(employee, image_file=None, demo_seed="", user=None, request=None):
-    embedding = generate_embedding(image_file, demo_seed or employee.employee_no)
+def enroll_face(employee, image_files=None, demo_seed="", user=None, request=None):
+    image_files = list(image_files or [])
+    embeddings = [
+        normalize_embedding(generate_embedding(image_file, demo_seed or employee.employee_no))
+        for image_file in image_files
+    ]
+    averaged_embedding = average_embeddings(embeddings)
     profile, _ = FaceProfile.objects.get_or_create(employee=employee)
-    profile.face_embedding = embedding
-    profile.sample_count = 5
+    profile.face_embedding = {
+        "average": averaged_embedding,
+        "samples": embeddings,
+    }
+    profile.sample_count = len(embeddings)
     profile.model_name = "ArcFace"
-    profile.registration_status = "active"
-    if image_file:
-        profile.image_path.save(f"{employee.employee_no}-face.jpg", image_file, save=False)
+    profile.registration_status = "active" if len(embeddings) == 5 else "pending"
+    if image_files:
+        profile.image_path.save(f"{employee.employee_no}-face.jpg", image_files[0], save=False)
     profile.save()
-    audit(user, "Face registration", "Face_Profile", profile.pk, f"Registered face for {employee.full_name}", request)
+    audit(
+        user,
+        "Face registration",
+        "Face_Profile",
+        profile.pk,
+        f"Registered {len(embeddings)} face samples for {employee.full_name}",
+        request,
+    )
     return profile
 
 
@@ -100,7 +142,11 @@ def find_best_match(image_file=None, demo_seed=""):
     embedding = generate_embedding(image_file, demo_seed)
     best = None
     for profile in FaceProfile.objects.select_related("employee").filter(registration_status="active"):
-        distance = cosine_distance(embedding, profile.face_embedding)
+        distances = [
+            cosine_distance(embedding, enrolled_embedding)
+            for enrolled_embedding in profile_embeddings(profile.face_embedding)
+        ]
+        distance = min(distances) if distances else 1.0
         if best is None or distance < best["distance"]:
             best = {"profile": profile, "employee": profile.employee, "distance": distance}
     if not best:
